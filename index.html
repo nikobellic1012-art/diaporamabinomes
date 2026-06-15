@@ -1,0 +1,1143 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Éditeur Encart Binômes</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Rajdhani:wght@400;600;700&family=Barlow+Condensed:wght@400;600;700&family=Exo+2:ital,wght@0,400;0,700;1,700&family=Oswald:wght@400;700&display=swap" rel="stylesheet">
+<style>
+
+  @import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow+Condensed:wght@300;400;500;600;700&family=Barlow:wght@300;400;500&display=swap');
+  
+  :root{--bg:#0A0A0A;--surf:#141414;--surf2:#1E1E1E;--brd:#2a2a2a;--acc:#D90429;--acc2:#ff1744;--txt:#F0F0F0;--mut:#888;--sw:296px;}
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{background:var(--bg);color:var(--txt);font-family:'Barlow',sans-serif;font-size:14px;display:flex;height:100vh;overflow:hidden;}
+  #sb{width:var(--sw);min-width:var(--sw);background:var(--surf);border-right:1px solid var(--brd);display:flex;flex-direction:column;overflow:hidden;flex-shrink:0;}
+  #sbh{padding:12px 12px 10px;border-bottom:1px solid var(--brd);display:flex;align-items:center;gap:8px;flex-shrink:0;}
+  #sbh .badge{background:var(--acc);color:#fff;font-family:'Bebas Neue',sans-serif;font-size:15px;letter-spacing:1px;padding:2px 7px;border-radius:3px;min-width:20px;text-align:center;}
+  #sbh h1{font-family:'Bebas Neue',sans-serif;font-size:15px;letter-spacing:2px;}
+  .tabs{display:flex;border-bottom:1px solid var(--brd);flex-shrink:0;}
+  .tab{flex:1;padding:8px 2px;text-align:center;font-family:'Barlow Condensed',sans-serif;font-weight:600;font-size:14px;letter-spacing:1px;text-transform:uppercase;color:var(--mut);cursor:pointer;border-bottom:2px solid transparent;transition:all .2s;}
+  .tab.active{color:var(--acc);border-bottom-color:var(--acc);}
+  .tab:hover:not(.active){color:var(--txt);}
+  .panel{display:none;flex:1;overflow-y:auto;padding:11px;flex-direction:column;gap:9px;}
+  .panel.active{display:flex;}
+  .slbl{font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--acc);margin-bottom:3px;}
+  .fg{display:flex;flex-direction:column;gap:4px;}
+  .frow{display:flex;gap:6px;}.frow .fg{flex:1;}
+  label{font-family:'Barlow Condensed',sans-serif;font-size:11px;letter-spacing:1px;text-transform:uppercase;color:var(--mut);}
+  input[type=text],input[type=number],select{background:var(--surf2);border:1px solid var(--brd);color:var(--txt);border-radius:4px;padding:6px 8px;font-family:'Barlow',sans-serif;font-size:13px;width:100%;outline:none;transition:border-color .2s;}
+  input:focus,select:focus{border-color:var(--acc);}
+  input[type=color]{padding:2px 3px;height:31px;cursor:pointer;background:var(--surf2);border:1px solid var(--brd);border-radius:4px;width:100%;}
+  input[type=file]{background:var(--surf2);border:1px solid var(--brd);color:var(--mut);border-radius:4px;padding:5px 7px;font-size:11px;width:100%;cursor:pointer;}
+  .btn{border:none;border-radius:4px;padding:7px 11px;font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:11px;letter-spacing:1.5px;text-transform:uppercase;cursor:pointer;transition:all .15s;display:flex;align-items:center;gap:5px;justify-content:center;}
+  .bp{background:var(--acc);color:#fff;}.bp:hover{background:var(--acc2);}
+  .bs{background:var(--surf2);color:var(--txt);border:1px solid var(--brd);}.bs:hover{border-color:var(--acc);color:var(--acc);}
+  .bd{background:transparent;color:#ff4444;border:1px solid #ff4444;}.bd:hover{background:#ff4444;color:#fff;}
+  .bf{width:100%;}.bsm{padding:5px 8px;font-size:10px;}
+  hr.dv{border:none;border-top:1px solid var(--brd);margin:1px 0;}
+  .crow{display:flex;align-items:center;gap:6px;}.crow input[type=color]{width:34px;flex-shrink:0;}.crow input[type=text]{flex:1;}
+  .rrow{display:flex;align-items:center;gap:6px;}.rrow input[type=range]{flex:1;accent-color:var(--acc);}
+  .rv{font-family:'Barlow Condensed',sans-serif;font-size:11px;color:var(--acc);width:32px;text-align:right;}
+  .lbox{width:100%;height:46px;background:var(--surf2);border:1px dashed var(--brd);border-radius:4px;display:flex;align-items:center;justify-content:center;overflow:hidden;}
+  .lbox img{max-height:42px;max-width:100%;object-fit:contain;}
+  .lbox span{color:var(--mut);font-size:11px;}
+  .adot{width:7px;height:7px;border-radius:50%;flex-shrink:0;}
+  .adot.ok{background:#00e676;box-shadow:0 0 5px #00e676;}
+  .adot.err{background:#ff4444;}
+  .adot.connecting{background:#ffab00;animation:pulse 1s infinite;}
+  .adot.idle{background:#444;}
+  @keyframes pulse{0%,100%{opacity:1;}50%{opacity:.3;}}
+  #main{flex:1;display:flex;flex-direction:column;overflow:hidden;min-width:0;}
+  #toolbar{background:var(--surf);border-bottom:1px solid var(--brd);padding:7px 11px;display:flex;align-items:center;gap:7px;flex-shrink:0;}
+  #toolbar h2{font-family:'Bebas Neue',sans-serif;font-size:13px;letter-spacing:2px;color:var(--mut);}
+  
+  
+  
+  #content-area{flex:1;display:flex;overflow:hidden;}
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  .chdr span{font-family:'Barlow Condensed',sans-serif;font-size:10px;letter-spacing:1px;text-transform:uppercase;color:var(--mut);}
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  #sb{transition:width .25s ease,min-width .25s ease;}
+  #sb.hidden{width:0!important;min-width:0!important;overflow:hidden;border-right:none;}
+  
+  
+  .tbtn{background:var(--surf2);border:1px solid var(--brd);color:var(--mut);border-radius:4px;padding:4px 8px;font-family:'Barlow Condensed',sans-serif;font-size:10px;letter-spacing:1px;text-transform:uppercase;cursor:pointer;transition:all .2s;white-space:nowrap;flex-shrink:0;}
+  .tbtn:hover{border-color:var(--acc);color:var(--acc);}
+  .tbtn.on{background:var(--surf2);color:var(--txt);}
+  .tbtn.off{background:var(--acc);color:#fff;border-color:var(--acc);}
+  
+  
+  
+  
+  
+  
+  
+  
+  @keyframes blink{0%,100%{opacity:1;}50%{opacity:.2;}}
+  
+  
+  
+  
+  #sbar{background:var(--surf);border-top:1px solid var(--brd);padding:6px 11px;display:flex;align-items:center;gap:7px;flex-shrink:0;}
+  #sinf{font-family:'Barlow Condensed',sans-serif;font-size:10px;letter-spacing:1px;color:var(--mut);text-transform:uppercase;flex:1;}
+  #sinf span{color:var(--acc);}
+  #toast{position:fixed;bottom:16px;right:16px;background:var(--acc);color:#fff;font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:11px;letter-spacing:1px;text-transform:uppercase;padding:7px 13px;border-radius:4px;opacity:0;transform:translateY(8px);transition:all .3s;pointer-events:none;z-index:999;}
+  #toast.show{opacity:1;transform:translateY(0);}
+  ::-webkit-scrollbar{width:4px;}::-webkit-scrollbar-track{background:var(--bg);}::-webkit-scrollbar-thumb{background:#222;border-radius:2px;}
+
+
+  /* ── Compatibilité classes originales ── */
+  .field { display:flex; flex-direction:column; gap:4px; }
+  .field label { font-family:'Barlow Condensed',sans-serif; font-size:11px; letter-spacing:1px; text-transform:uppercase; color:var(--mut); font-weight:700; }
+  .field input[type=text],.field input[type=number],.field select,.field textarea {
+    background:var(--surf2); border:1px solid var(--brd); color:var(--txt);
+    border-radius:4px; padding:6px 8px; font-family:'Barlow',sans-serif;
+    font-size:13px; width:100%; outline:none; transition:border-color .2s; resize:vertical;
+  }
+  .field input:focus,.field select:focus,.field textarea:focus { border-color:var(--acc); }
+  .field select option { background:#111; }
+  .field-row { display:flex; gap:6px; margin-bottom:6px; }
+  .field-row .field { flex:1; }
+  .field-row.full { flex-direction:column; }
+  .field-row.full .field { flex:none; width:100%; }
+  .field-row.triple .field { flex:1; }
+  .section-title {
+    font-family:'Barlow Condensed',sans-serif; font-weight:700; font-size:10px;
+    letter-spacing:2px; text-transform:uppercase; color:var(--acc);
+    margin:12px 0 6px; padding-bottom:5px; border-bottom:1px solid var(--brd);
+  }
+  .section-title:first-child { margin-top:0; }
+  input[type=range] { -webkit-appearance:none; width:100%; height:4px; border-radius:2px; background:var(--brd); cursor:pointer; accent-color:var(--acc); }
+  input[type=range]::-webkit-slider-thumb { -webkit-appearance:none; width:15px; height:15px; border-radius:50%; background:var(--acc); cursor:pointer; }
+  .color-row { display:flex; gap:8px; align-items:center; }
+  .color-swatch { width:30px; height:30px; border-radius:5px; border:1px solid var(--brd); cursor:pointer; flex-shrink:0; overflow:hidden; position:relative; }
+  .color-swatch input[type=color] { opacity:0; position:absolute; inset:0; width:100%; height:100%; cursor:pointer; border:none; padding:0; }
+  .color-value { font-size:11px; color:var(--mut); font-weight:600; font-family:'Barlow Condensed',sans-serif; }
+  .btn { border:none; border-radius:4px; padding:7px 11px; font-family:'Barlow Condensed',sans-serif; font-weight:700; font-size:11px; letter-spacing:1.5px; text-transform:uppercase; cursor:pointer; transition:all .15s; display:inline-flex; align-items:center; gap:5px; justify-content:center; background:var(--surf2); color:var(--txt); border:1px solid var(--brd); }
+  .btn:hover { border-color:var(--acc); color:var(--acc); }
+  .btn-gold { background:var(--acc) !important; color:#fff !important; border-color:var(--acc) !important; font-family:'Barlow Condensed',sans-serif !important; font-size:12px !important; letter-spacing:1.5px !important; }
+  .btn-gold:hover { background:#ff1744 !important; border-color:#ff1744 !important; }
+  .btn-sm { padding:5px 8px !important; font-size:10px !important; }
+  .btn-red { color:#ff4444 !important; border-color:#ff4444 !important; background:transparent !important; }
+  .btn-red:hover { background:#ff4444 !important; color:#fff !important; }
+  .font-zone-grid { display:grid; grid-template-columns:1fr 1fr; gap:7px; margin-bottom:8px; }
+  .font-zone-card { background:var(--surf); border:1px solid var(--brd); border-radius:4px; padding:8px; }
+  .font-zone-title { font-size:10px; font-weight:700; color:var(--acc); text-transform:uppercase; letter-spacing:.8px; margin-bottom:5px; font-family:'Barlow Condensed',sans-serif; }
+  .font-zone-card select { font-size:12px; font-family:'Barlow',sans-serif; padding:5px; border:1px solid var(--brd); border-radius:4px; background:var(--surf2); color:var(--txt); width:100%; outline:none; }
+  .font-drop-zone { border:2px dashed rgba(217,4,41,.3); border-radius:4px; padding:13px; text-align:center; background:rgba(217,4,41,.04); cursor:pointer; transition:all .2s; margin-bottom:8px; }
+  .font-drop-zone:hover { border-color:var(--acc); background:rgba(217,4,41,.08); }
+  .font-drop-zone .zone-icon { font-size:22px; color:var(--acc); }
+  .font-drop-zone p,.font-drop-zone strong { font-size:11px; color:var(--mut); font-family:'Barlow',sans-serif; }
+  .font-drop-zone strong { color:var(--txt); }
+  .font-preview-box { padding:10px 14px; border-radius:4px; background:#0a0a12; border:1px solid var(--brd); color:#fff; font-size:20px; min-height:44px; margin-top:6px; }
+  .font-badge { display:inline-flex; align-items:center; gap:5px; padding:3px 9px; border-radius:20px; font-size:10px; font-weight:700; font-family:'Barlow Condensed',sans-serif; background:rgba(217,4,41,.12); color:var(--acc); border:1px solid rgba(217,4,41,.25); margin:3px 3px 0 0; cursor:pointer; }
+  .font-badge.active { background:var(--acc); color:#fff; }
+  .style-tags { display:flex; gap:5px; flex-wrap:wrap; margin:4px 0 8px; }
+  .style-tag { padding:4px 10px; border-radius:20px; font-size:10px; font-weight:700; font-family:'Barlow Condensed',sans-serif; text-transform:uppercase; border:1px solid var(--brd); background:var(--surf2); color:var(--mut); cursor:pointer; }
+  .style-tag.active { background:rgba(217,4,41,.15); color:var(--acc); border-color:rgba(217,4,41,.4); }
+  .logo-slot { display:flex; align-items:center; gap:8px; padding:8px; border-radius:4px; border:1px solid var(--brd); background:var(--surf); margin-bottom:6px; }
+  .logo-thumb { width:40px; height:40px; border-radius:4px; border:1px dashed var(--brd); background:#0a0a12; display:flex; align-items:center; justify-content:center; font-size:10px; color:var(--mut); flex-shrink:0; overflow:hidden; }
+  .logo-thumb img { width:100%; height:100%; object-fit:contain; }
+  .logo-slot-label { font-size:11px; font-weight:700; color:var(--mut); text-transform:uppercase; letter-spacing:.5px; flex:1; font-family:'Barlow Condensed',sans-serif; }
+  .slide-list { display:flex; flex-direction:column; gap:5px; margin-bottom:10px; }
+  .slide-item { display:flex; align-items:center; gap:8px; padding:7px 10px; border-radius:4px; border:1px solid var(--brd); background:var(--surf); cursor:pointer; transition:all .15s; }
+  .slide-item.active { border-color:rgba(217,4,41,.4); background:rgba(217,4,41,.06); }
+  .slide-item-num { font-family:'Bebas Neue',sans-serif; font-size:17px; color:var(--acc); min-width:26px; }
+  .slide-item-title { font-size:12px; color:var(--txt); flex:1; font-family:'Barlow Condensed',sans-serif; }
+  .param-row { display:grid; grid-template-columns:1fr 1fr 26px; gap:5px; margin-bottom:5px; align-items:end; }
+  .param-del { width:26px; height:30px; background:rgba(255,60,60,.08); border:1px solid rgba(255,60,60,.15); border-radius:4px; color:rgba(255,80,80,.6); cursor:pointer; display:flex; align-items:center; justify-content:center; font-size:13px; }
+  .param-del:hover { background:rgba(255,60,60,.2); color:#ff5050; }
+  .opacity-grid { display:flex; flex-direction:column; gap:10px; }
+  .opacity-card { background:var(--surf); border:1px solid var(--brd); border-radius:4px; padding:12px; }
+  .opacity-card-title { font-size:10px; font-weight:700; color:var(--acc); text-transform:uppercase; letter-spacing:1px; margin-bottom:8px; font-family:'Barlow Condensed',sans-serif; }
+  .opacity-val { font-family:'Bebas Neue',sans-serif; font-size:26px; color:var(--acc); letter-spacing:2px; min-width:48px; text-align:right; }
+  .opacity-row { display:flex; align-items:center; gap:8px; }
+  .opacity-preview-strip { margin-top:8px; height:14px; border-radius:3px; border:1px solid var(--brd); position:relative; overflow:hidden; }
+  .opacity-preview-strip .checker { position:absolute; inset:0; background-image:repeating-conic-gradient(#333 0% 25%,#555 0% 50%); background-size:8px 8px; }
+  .opacity-preview-strip .overlay-color { position:absolute; inset:0; }
+  .info-box { padding:9px 12px; border-radius:4px; background:rgba(217,4,41,.06); border:1px solid rgba(217,4,41,.15); margin-top:8px; }
+  .info-box p { font-size:11px; color:var(--mut); line-height:1.6; font-family:'Barlow',sans-serif; }
+  .info-box strong { color:var(--acc); }
+  .import-zone { border:2px dashed rgba(217,4,41,.25); border-radius:4px; padding:13px; text-align:center; background:rgba(217,4,41,.03); cursor:pointer; margin-bottom:8px; }
+  .import-zone:hover { border-color:var(--acc); background:rgba(217,4,41,.07); }
+  /* Fullscreen */
+  #fullscreen-overlay { display:none; position:fixed; inset:0; background:rgba(0,0,0,.95); z-index:9999; align-items:center; justify-content:center; cursor:zoom-out; }
+  #fullscreen-overlay.visible { display:flex; }
+  #full-canvas { max-width:95vw; max-height:90vh; object-fit:contain; border-radius:4px; }
+  /* Preview right side */
+  main.preview-area { flex:1; display:flex; flex-direction:column; overflow:hidden; min-width:0; background:#050508; }
+  .preview-toolbar { display:flex; align-items:center; gap:8px; padding:8px 12px; background:var(--surf); border-bottom:1px solid var(--brd); flex-shrink:0; }
+  .preview-toolbar-label { font-family:'Barlow Condensed',sans-serif; font-size:10px; font-weight:700; letter-spacing:1px; text-transform:uppercase; color:var(--mut); }
+  .canvas-wrap { flex:1; display:flex; align-items:center; justify-content:center; padding:16px; overflow:hidden; background:repeating-conic-gradient(#111 0% 25%,#0a0a0a 0% 50%) 0 0/18px 18px; }
+  #slide-canvas { max-width:100%; max-height:100%; object-fit:contain; border-radius:4px; box-shadow:0 12px 40px rgba(0,0,0,.7); cursor:zoom-in; border:none; }
+  .preview-footer { display:flex; align-items:center; gap:8px; padding:8px 12px; flex-shrink:0; background:var(--surf); border-top:1px solid var(--brd); }
+  .export-hint { font-size:10px; color:var(--mut); margin-left:auto; font-family:'Barlow Condensed',sans-serif; }
+  .slide-nav { display:flex; align-items:center; gap:6px; }
+  .slide-nav-btn { width:28px; height:28px; border:1px solid var(--brd); border-radius:4px; background:var(--surf2); color:var(--txt); cursor:pointer; display:flex; align-items:center; justify-content:center; font-size:13px; }
+  .slide-nav-btn:hover { border-color:var(--acc); color:var(--acc); }
+  .slide-counter { font-family:'Bebas Neue',sans-serif; font-size:18px; color:var(--acc); min-width:42px; text-align:center; letter-spacing:2px; }
+  /* Widget preview */
+  #widget-preview { background:transparent; }
+  #preview-counter { font-family:'Bebas Neue',sans-serif; font-size:18px; color:var(--acc); min-width:42px; text-align:center; letter-spacing:2px; }
+
+  /* ── JSON Toast ── */
+  #json-toast{position:fixed;bottom:14px;right:14px;padding:7px 14px;border-radius:4px;background:var(--acc);color:#fff;font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:11px;letter-spacing:1px;text-transform:uppercase;opacity:0;transform:translateY(6px);transition:all .3s;pointer-events:none;z-index:9999;}
+  #json-toast.show{opacity:1;transform:translateY(0);}
+  #json-toast.err{background:#cc2222;}
+  #autosave-badge{position:fixed;bottom:44px;right:14px;padding:6px 13px;border-radius:4px;background:rgba(50,200,80,.15);border:1px solid rgba(50,200,80,.3);color:#50e080;font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:11px;letter-spacing:1px;text-transform:uppercase;opacity:0;transition:opacity .5s;pointer-events:none;z-index:9998;}
+
+  /* ── Contrôles binômes encart ── */
+  .binome-card { background:var(--surf); border:1px solid var(--brd); border-radius:4px; padding:10px; margin-bottom:8px; border-left:3px solid var(--acc); }
+  .binome-card-header { display:flex; align-items:center; gap:6px; margin-bottom:8px; }
+  .binome-idx { font-family:'Bebas Neue',sans-serif; font-size:13px; color:var(--acc); min-width:22px; flex-shrink:0; }
+  .binome-name-input { flex:1; background:var(--surf2); border:1px solid var(--brd); color:var(--txt); border-radius:4px; padding:5px 8px; font-family:'Barlow',sans-serif; font-size:13px; outline:none; }
+  .binome-name-input:focus { border-color:var(--acc); }
+  .binome-move { width:26px; height:26px; background:var(--surf2); border:1px solid var(--brd); border-radius:4px; color:var(--mut); cursor:pointer; display:flex; align-items:center; justify-content:center; font-size:12px; transition:all .15s; flex-shrink:0; }
+  .binome-move:hover { border-color:var(--acc); color:var(--acc); }
+  .binome-grid { display:grid; grid-template-columns:1fr 1fr; gap:6px; }
+  .binome-grid .field { margin:0; }
+
+  /* ── Tab content visibility ── */
+  .tab-content { display: none; }
+  .tab-content.active { display: block; }
+  .form-scroll { flex: 1; overflow-y: auto; padding: 11px; display: flex; flex-direction: column; gap: 9px; min-height: 0; }
+
+  /* ── Tab content visibility ── */
+  .tab-content { display: none; }
+  .tab-content.active { display: block; }
+  .form-scroll { flex: 1; overflow-y: auto; padding: 11px; display: flex; flex-direction: column; gap: 9px; min-height: 0; }
+  /* ── Sidebar resizer ── */
+  #sb-resizer { width:5px; flex-shrink:0; cursor:col-resize; background:transparent; position:relative; z-index:10; transition:background .15s; }
+  #sb-resizer:hover, #sb-resizer.dragging { background: #D90429; }
+  #sb-resizer::after { content:''; position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); width:3px; height:40px; border-radius:3px; background:rgba(255,255,255,0.1); transition:background .15s; }
+  #sb-resizer:hover::after, #sb-resizer.dragging::after { background:#D90429; }
+  /* ── Contrôles binômes encart ── */
+  .binome-card { background:var(--bg-card,#1a1f2e); border:1px solid var(--border,rgba(255,255,255,0.08)); border-radius:8px; padding:10px; margin-bottom:8px; border-left:3px solid var(--gold,#f5c842); }
+  .binome-card-header { display:flex; align-items:center; gap:6px; margin-bottom:8px; }
+  .binome-idx { font-family:'Bebas Neue',cursive; font-size:13px; color:var(--gold,#f5c842); min-width:22px; flex-shrink:0; }
+  .binome-name-input { flex:1; background:var(--bg-input,#0f1520); border:1px solid var(--border,rgba(255,255,255,0.08)); color:var(--text,#e8eaf0); border-radius:6px; padding:5px 8px; font-family:'Rajdhani',sans-serif; font-size:13px; outline:none; }
+  .binome-name-input:focus { border-color:rgba(245,200,66,0.4); }
+  .binome-move { width:26px; height:26px; background:var(--bg-card,#1a1f2e); border:1px solid var(--border,rgba(255,255,255,0.08)); border-radius:6px; color:var(--text-muted,#6b7280); cursor:pointer; display:flex; align-items:center; justify-content:center; font-size:12px; transition:all .15s; flex-shrink:0; }
+  .binome-move:hover { border-color:rgba(245,200,66,0.4); color:var(--gold,#f5c842); }
+  .binome-grid { display:grid; grid-template-columns:1fr 1fr; gap:6px; }
+</style>
+</head>
+<body>
+<div style="display:flex;height:100vh;overflow:hidden;width:100%;">
+
+  <!-- ── SIDEBAR GAUCHE ── -->
+  <div id="sb" style="width:340px;min-width:340px;display:flex;flex-direction:column;overflow:hidden;flex-shrink:0;background:var(--surf);border-right:1px solid var(--brd);">
+    <!-- Header compact -->
+    <div style="padding:10px 12px;border-bottom:1px solid var(--brd);display:flex;align-items:center;gap:8px;flex-shrink:0;">
+      <div style="background:var(--acc);color:#fff;font-family:'Bebas Neue',sans-serif;font-size:13px;letter-spacing:1px;padding:2px 7px;border-radius:3px;">🛡</div>
+      <span style="font-family:'Bebas Neue',sans-serif;font-size:13px;letter-spacing:2px;color:var(--txt);flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">ÉDITEUR ENCART BINÔMES</span>
+      <div style="display:flex;gap:5px;align-items:center;flex-shrink:0;" id="sb-actions"></div>
+    </div>
+    <!-- Onglets + formulaires -->
+    
+    <div class="tabs">
+      <div class="tab active" onclick="switchTab('binomes')">Binômes</div>
+      <div class="tab" onclick="switchTab('diapo')">Diaporama</div>
+      <div class="tab" onclick="switchTab('style')">Style</div>
+      <div class="tab" onclick="switchTab('polices')">Polices</div>
+    </div>
+    <div class="form-scroll">
+
+      <!-- ===== BINÔMES ===== -->
+      <div class="tab-content active" id="tab-binomes">
+        <div class="section-title">Import rapide</div>
+        <textarea id="bulk-input" placeholder="Binôme,Pilote1,ClassP1,Pilote2,ClassP2,ClassGénéral&#10;Ex: ZPR,ZPR_Ganjy,P21,ZPR_Nico,P27,P13 - 682pts" style="width:100%;height:70px;font-size:12px;font-family:'Rajdhani',sans-serif;padding:8px;border:1px solid var(--border);border-radius:var(--radius);background:var(--bg-input);color:var(--text);resize:vertical;outline:none;margin-bottom:6px"></textarea>
+        <button class="btn btn-sm" onclick="importBulk()" style="width:100%;justify-content:center;margin-bottom:12px">⬆ Importer le texte ci-dessus</button>
+
+        <div class="section-title">Liste des binômes</div>
+        <div id="binomes-list"></div>
+        <div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap">
+          <button class="btn btn-sm" onclick="addBinome()" style="flex:1;justify-content:center">+ Ajouter</button>
+          <button class="btn btn-sm btn-red" onclick="clearAll()" style="flex:1;justify-content:center">✕ Tout effacer</button>
+        </div>
+      </div>
+
+      <!-- ===== DIAPORAMA ===== -->
+      <div class="tab-content" id="tab-diapo">
+        <div class="section-title">Contrôle du diaporama</div>
+
+        <div class="diapo-control">
+          <div class="diapo-title">🎬 Navigation</div>
+          <div class="diapo-nav">
+            <button class="diapo-nav-btn" onclick="prevTeam()" title="Précédent">&#8249;</button>
+            <div class="diapo-counter" id="diapo-counter">1 / 1</div>
+            <button class="diapo-nav-btn" onclick="nextTeam()" title="Suivant">&#8250;</button>
+            <div class="diapo-team-name" id="diapo-team-name">—</div>
+            <button class="btn btn-sm" id="btn-pause" onclick="togglePause()">⏸</button>
+          </div>
+          <div class="progress-bar-wrap">
+            <div class="progress-bar" id="progress-bar"></div>
+          </div>
+          <div style="font-size:10px;color:var(--text-muted);text-align:center" id="progress-label">En attente…</div>
+        </div>
+
+        <div class="section-title">Durées</div>
+        <div class="field-row">
+          <div class="field">
+            <label>Affichage (secondes)</label>
+            <input type="number" id="diapo-delay" value="6" min="1" max="60" oninput="applyDiapoSettings()">
+          </div>
+          <div class="field">
+            <label>Fondu (ms)</label>
+            <input type="number" id="diapo-fade" value="700" min="100" max="3000" oninput="applyDiapoSettings()">
+          </div>
+        </div>
+
+        <div class="section-title">Mode</div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <span class="style-tag active" id="mode-auto" onclick="setMode('auto')">🔄 Auto</span>
+          <span class="style-tag" id="mode-loop" onclick="setMode('loop')">🔁 Boucle seule</span>
+          <span class="style-tag" id="mode-manual" onclick="setMode('manual')">✋ Manuel</span>
+        </div>
+
+        <div class="section-title" style="margin-top:14px">Ordre de défilement</div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <span class="style-tag active" id="order-seq" onclick="setOrder('sequential')">Séquentiel</span>
+          <span class="style-tag" id="order-rand" onclick="setOrder('random')">Aléatoire</span>
+        </div>
+
+        <div class="info-box" style="margin-top:12px">
+          <p>💡 <strong>Intégration OBS :</strong><br>
+          Cliquez <strong>"Exporter widget OBS"</strong> → un fichier HTML standalone est généré → dans OBS, ajoutez une source <strong>"Navigateur"</strong> → chargez ce fichier local → taille recommandée : <strong>280×220px</strong>.</p>
+        </div>
+      </div>
+
+      <!-- ===== STYLE ===== -->
+      <div class="tab-content" id="tab-style">
+        <div class="section-title">Couleurs</div>
+        <div class="field-row">
+          <div class="field"><label>Fond carte</label><div class="color-row"><div class="color-swatch" id="sw-bg" style="background:#0A0A0A"><input type="color" id="color-bg" value="#0A0A0A" oninput="syncSwatch('bg');updateWidget()"></div><span class="color-value" id="cv-bg">#0A0A0A</span></div></div>
+          <div class="field"><label>Accent principal</label><div class="color-row"><div class="color-swatch" id="sw-red" style="background:#D90429"><input type="color" id="color-red" value="#D90429" oninput="syncSwatch('red');updateWidget()"></div><span class="color-value" id="cv-red">#D90429</span></div></div>
+        </div>
+        <div class="field-row">
+          <div class="field"><label>Accent sombre</label><div class="color-row"><div class="color-swatch" id="sw-reddark" style="background:#8B0000"><input type="color" id="color-reddark" value="#8B0000" oninput="syncSwatch('reddark');updateWidget()"></div></div></div>
+          <div class="field"><label>Texte blanc</label><div class="color-row"><div class="color-swatch" id="sw-white" style="background:#FFFFFF"><input type="color" id="color-white" value="#FFFFFF" oninput="syncSwatch('white');updateWidget()"></div></div></div>
+        </div>
+        <div class="field-row">
+          <div class="field"><label>Texte estompé</label><div class="color-row"><div class="color-swatch" id="sw-muted" style="background:#73737380"><input type="color" id="color-muted" value="#737373" oninput="syncSwatch('muted');updateWidget()"></div></div></div>
+        </div>
+
+        <div class="section-title" style="margin-top:14px">Dimensions</div>
+        <div class="field-row">
+          <div class="field"><label>Largeur widget (px)</label><input type="number" id="widget-w" value="280" min="180" max="600" oninput="updateWidget()"></div>
+          <div class="field"><label>Épaisseur stripe (px)</label><input type="number" id="stripe-h" value="3" min="1" max="12" oninput="updateWidget()"></div>
+        </div>
+        <div class="field-row">
+          <div class="field"><label>Padding interne (px)</label><input type="number" id="widget-pad" value="14" min="4" max="40" oninput="updateWidget()"></div>
+          <div class="field"><label>Taille bande bottom</label><input type="number" id="stripe-b" value="2" min="0" max="12" oninput="updateWidget()"></div>
+        </div>
+
+        <div class="section-title" style="margin-top:14px">Options visuelles</div>
+        <div>
+          <span class="style-tag active" id="opt-stripe" onclick="toggleOpt('stripe')">Bande rouge top</span>
+          <span class="style-tag active" id="opt-stripe-b" onclick="toggleOpt('stripe-b')">Bande rouge bottom</span>
+          <span class="style-tag active" id="opt-vdiv" onclick="toggleOpt('vdiv')">Séparateurs ◆</span>
+          <span class="style-tag active" id="opt-borders" onclick="toggleOpt('borders')">Bordures latérales</span>
+          <span class="style-tag active" id="opt-general" onclick="toggleOpt('general')">Ligne classement général</span>
+          <span class="style-tag active" id="opt-rank" onclick="toggleOpt('rank')">N° classement pilotes</span>
+        </div>
+      </div>
+
+      <!-- ===== POLICES ===== -->
+      <div class="tab-content" id="tab-polices">
+        <div class="section-title">Charger police personnalisée</div>
+        <div class="font-drop-zone" onclick="document.getElementById('font-input').click()">
+          <strong>Aa — Cliquez pour charger votre police</strong>
+          <p>Faster Stroker, .ttf .otf .woff .woff2</p>
+          <p style="color:var(--gold);font-size:11px;margin-top:4px">⚡ Reconnue automatiquement sur votre PC</p>
+        </div>
+        <input type="file" id="font-input" accept=".ttf,.otf,.woff,.woff2" style="display:none" onchange="loadCustomFont(this)">
+        <div id="custom-fonts-list" style="display:flex;flex-wrap:wrap;margin-bottom:12px"></div>
+
+        <div class="section-title">Police par zone</div>
+        <div class="font-zone-grid">
+          <div class="font-zone-card"><div class="font-zone-title">Nom binôme</div><select id="font-binome" onchange="updateWidget()"></select></div>
+          <div class="font-zone-card"><div class="font-zone-title">Nom pilote</div><select id="font-pilot" onchange="updateWidget()"></select></div>
+          <div class="font-zone-card"><div class="font-zone-title">N° classement</div><select id="font-rank" onchange="updateWidget()"></select></div>
+          <div class="font-zone-card"><div class="font-zone-title">Classement général</div><select id="font-general" onchange="updateWidget()"></select></div>
+          <div class="font-zone-card"><div class="font-zone-title">Labels (petits)</div><select id="font-label" onchange="updateWidget()"></select></div>
+        </div>
+
+        <div class="section-title">Tailles (px)</div>
+        <div class="field-row">
+          <div class="field"><label>Nom binôme</label><input type="number" id="size-binome" value="18" min="10" max="40" oninput="updateWidget()"></div>
+          <div class="field"><label>Nom pilote</label><input type="number" id="size-pilot" value="15" min="8" max="36" oninput="updateWidget()"></div>
+        </div>
+        <div class="field-row">
+          <div class="field"><label>N° classement</label><input type="number" id="size-rank" value="22" min="10" max="50" oninput="updateWidget()"></div>
+          <div class="field"><label>Classement général</label><input type="number" id="size-general" value="12" min="8" max="30" oninput="updateWidget()"></div>
+        </div>
+        <div class="field-row">
+          <div class="field"><label>Labels (petits)</label><input type="number" id="size-label" value="8" min="6" max="20" oninput="updateWidget()"></div>
+        </div>
+      </div>
+
+    </div>
+  
+  </div>
+
+  <!-- ── PREVIEW DROITE ── -->
+  <div id="sb-resizer"></div>
+  <main class="preview-area" style="flex:1;display:flex;flex-direction:column;overflow:hidden;min-width:0;background:#050508;">
+    
+    <div class="preview-toolbar">
+      <span class="preview-toolbar-label">Aperçu widget OBS — fond damier = transparent</span>
+      <div style="margin-left:auto;display:flex;gap:8px;align-items:center">
+        <button class="btn btn-sm" onclick="prevTeam()">&#8249;</button>
+        <span id="preview-counter" style="font-family:'Bebas Neue',cursive;font-size:18px;color:var(--gold);min-width:44px;text-align:center;letter-spacing:2px">1/1</span>
+        <button class="btn btn-sm" onclick="nextTeam()">&#8250;</button>
+        <button class="btn btn-sm" id="btn-pause-preview" onclick="togglePause()">⏸ Pause</button>
+      </div>
+    </div>
+
+    <div class="widget-stage">
+      <div class="widget-outer">
+        <!-- Live widget preview -->
+        <div id="widget-preview"></div>
+      </div>
+    </div>
+
+    <div class="preview-footer">
+      <button class="btn btn-gold" onclick="exportWidget()">⬇ Exporter widget OBS (HTML standalone)</button>
+      <span class="export-hint">Source "Navigateur" dans OBS · Taille : 280×220px</span>
+    </div>
+  
+  </main>
+
+</div>
+<div id="json-toast"></div>
+<div id="fullscreen-overlay" onclick="this.classList.remove('visible')">
+  <canvas id="full-canvas" width="1920" height="1080"></canvas>
+</div>
+<script>
+
+// ============================================================
+//  STATE
+// ============================================================
+let teams = [];
+let currentTeam = 0;
+let isPaused = false;
+let diapoMode = 'auto';
+let diapoOrder = 'sequential';
+let autoTimer = null;
+let progressTimer = null;
+let progressStart = 0;
+let customFonts = [];
+let loadedFontFaces = {}; // name -> base64 arraybuffer for export
+let opts = { stripe: true, 'stripe-b': true, vdiv: true, borders: true, general: true, rank: true };
+
+const BASE_FONTS = [
+  { val: "'Bebas Neue', cursive",        label: 'Bebas Neue'       },
+  { val: "'Barlow Condensed', sans-serif", label: 'Barlow Condensed' },
+  { val: "'Rajdhani', sans-serif",       label: 'Rajdhani'         },
+  { val: "'Exo 2', sans-serif",          label: 'Exo 2'            },
+  { val: "Impact, sans-serif",           label: 'Impact'           },
+  { val: "'Oswald', sans-serif",         label: 'Oswald'           },
+];
+
+const FONT_IDS = ['font-binome','font-pilot','font-rank','font-general','font-label'];
+
+// ============================================================
+//  FONT SELECTS
+// ============================================================
+function populateFontSelects(extras) {
+  FONT_IDS.forEach(id => {
+    const sel = document.getElementById(id);
+    const prev = sel.value;
+    sel.innerHTML = '';
+    extras.forEach(name => {
+      const o = document.createElement('option');
+      o.value = `'${name}', sans-serif`; o.textContent = name + ' ★'; sel.appendChild(o);
+    });
+    BASE_FONTS.forEach(f => {
+      const o = document.createElement('option');
+      o.value = f.val; o.textContent = f.label;
+      if (f.label === 'Bebas Neue') o.selected = true;
+      sel.appendChild(o);
+    });
+    if (prev) sel.value = prev;
+  });
+}
+
+function loadCustomFont(input) {
+  const file = input.files[0]; if (!file) return;
+  const name = file.name.replace(/\.[^.]+$/, '');
+  const reader = new FileReader();
+  reader.onload = e => {
+    // Store for export
+    loadedFontFaces[name] = e.target.result;
+    // Load into document
+    new FontFace(name, e.target.result).load().then(loaded => {
+      document.fonts.add(loaded);
+      customFonts.unshift(name);
+      populateFontSelects(customFonts);
+      FONT_IDS.forEach(id => { document.getElementById(id).value = `'${name}', sans-serif`; });
+      const badge = document.createElement('div');
+      badge.className = 'font-badge active';
+      badge.innerHTML = `Aa ${name} <span style="opacity:.5;cursor:pointer" onclick="removeFont('${name}',event)">×</span>`;
+      badge.onclick = ev => { if (ev.target.tagName === 'SPAN') return; FONT_IDS.forEach(id => { document.getElementById(id).value = `'${name}', sans-serif`; }); updateWidget(); };
+      document.getElementById('custom-fonts-list').appendChild(badge);
+      updateWidget();
+    }).catch(() => alert('Police invalide.'));
+  };
+  reader.readAsArrayBuffer(file);
+  input.value = '';
+}
+
+function removeFont(name, e) {
+  if (e) e.stopPropagation();
+  delete loadedFontFaces[name];
+  customFonts = customFonts.filter(f => f !== name);
+  populateFontSelects(customFonts);
+  updateWidget();
+}
+
+// ============================================================
+//  OPTIONS
+// ============================================================
+function toggleOpt(key) {
+  opts[key] = !opts[key];
+  document.getElementById('opt-' + key).classList.toggle('active', opts[key]);
+  updateWidget();
+}
+
+function syncSwatch(key) {
+  const map = { bg:'color-bg', red:'color-red', reddark:'color-reddark', white:'color-white', muted:'color-muted' };
+  const val = document.getElementById(map[key]).value;
+  const sw = document.getElementById('sw-'+key); if (sw) sw.style.background = val;
+  const cv = document.getElementById('cv-'+key); if (cv) cv.textContent = val;
+  updateWidget();
+}
+
+function gv(id) { const el = document.getElementById(id); return el ? el.value : ''; }
+function gi(id) { const el = document.getElementById(id); return el ? (parseInt(el.value)||0) : 0; }
+
+// ============================================================
+//  GET WIDGET CONFIG
+// ============================================================
+function getConfig() {
+  return {
+    colorBg:      gv('color-bg'),
+    colorRed:     gv('color-red'),
+    colorRedDark: gv('color-reddark'),
+    colorWhite:   gv('color-white'),
+    colorMuted:   gv('color-muted'),
+    fontBinome:   gv('font-binome'),
+    fontPilot:    gv('font-pilot'),
+    fontRank:     gv('font-rank'),
+    fontGeneral:  gv('font-general'),
+    fontLabel:    gv('font-label'),
+    sizeBinome:   gi('size-binome')  || 18,
+    sizePilot:    gi('size-pilot')   || 15,
+    sizeRank:     gi('size-rank')    || 22,
+    sizeGeneral:  gi('size-general') || 12,
+    sizeLabel:    gi('size-label')   || 8,
+    widgetW:      gi('widget-w')     || 280,
+    widgetPad:    gi('widget-pad')   || 14,
+    stripeH:      gi('stripe-h')     || 3,
+    stripeB:      gi('stripe-b')     || 2,
+    delay:        gi('diapo-delay')  || 6,
+    fade:         gi('diapo-fade')   || 700,
+    opts:         { ...opts },
+    mode:         diapoMode,
+    order:        diapoOrder,
+  };
+}
+
+// ============================================================
+//  BUILD WIDGET HTML
+// ============================================================
+function buildWidgetHTML(cfg, teamsData, standalone, fontBase64Map) {
+  const pad = cfg.widgetPad;
+  const border = cfg.opts.borders ? '1px solid rgba(255,255,255,0.06)' : 'none';
+  const sepStyle = cfg.opts.vdiv ? `
+    position:relative;
+    .pilot-vdiv::after { content:''; position:absolute; top:50%; left:50%; transform:translate(-50%,-50%) rotate(45deg); width:4px; height:4px; background:${cfg.colorRed}; }
+  ` : '';
+
+  // Embedded fonts for standalone export
+  let fontFaceCSS = '';
+  if (standalone && fontBase64Map) {
+    Object.entries(fontBase64Map).forEach(([name, ab]) => {
+      const b64 = arrayBufferToBase64(ab);
+      fontFaceCSS += `@font-face { font-family: '${name}'; src: url(data:font/truetype;base64,${b64}); }\n`;
+    });
+  }
+
+  const css = `
+    ${fontFaceCSS}
+    *{margin:0;padding:0;box-sizing:border-box;}
+    body{width:${cfg.widgetW}px;background:transparent;color:#fff;font-family:'Rajdhani',sans-serif;}
+    :root{
+      --red:${cfg.colorRed};--red-dark:${cfg.colorRedDark};
+      --bg:${cfg.colorBg};--sep:rgba(255,255,255,0.10);
+      --muted:${cfg.colorMuted}80;--white:${cfg.colorWhite};
+      --pad:${pad}px;
+    }
+    #card{opacity:1;will-change:opacity;transform:translateZ(0);}
+    .top-stripe{height:${cfg.opts.stripe ? cfg.stripeH : 0}px;background:linear-gradient(90deg,var(--red) 0%,#FF2244 50%,var(--red) 100%);}
+    .bottom-stripe{height:${cfg.opts['stripe-b'] ? cfg.stripeB : 0}px;background:var(--red-dark);}
+    .binome-header{background:var(--bg);border-left:${border};border-right:${border};border-bottom:${border};padding:8px var(--pad) 7px;display:flex;flex-direction:column;gap:1px;}
+    .b-tag{font-size:${cfg.sizeLabel}px;font-weight:600;letter-spacing:0.22em;text-transform:uppercase;color:var(--red);font-family:${cfg.fontLabel};}
+    .b-name{font-family:${cfg.fontBinome};font-size:${cfg.sizeBinome}px;letter-spacing:0.10em;text-transform:uppercase;color:var(--white);line-height:1.1;}
+    .hdiv{height:1px;background:var(--sep);position:relative;}
+    .hdiv::after{content:'';position:absolute;top:50%;left:50%;transform:translate(-50%,-50%) rotate(45deg);width:5px;height:5px;background:${cfg.opts.vdiv ? 'var(--red)' : 'transparent'};}
+    .pilot-row{background:var(--bg);border-left:${border};border-right:${border};border-bottom:${border};display:flex;align-items:center;padding:7px var(--pad);gap:10px;}
+    .rank-badge{display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:32px;display:${cfg.opts.rank ? 'flex' : 'none'};}
+    .rank-label{font-size:${cfg.sizeLabel}px;font-weight:600;letter-spacing:0.18em;text-transform:uppercase;color:var(--red);line-height:1;font-family:${cfg.fontLabel};}
+    .rank-num{font-family:${cfg.fontRank};font-size:${cfg.sizeRank}px;letter-spacing:0.05em;color:var(--white);line-height:1;}
+    .pilot-vdiv{width:1px;height:30px;background:var(--sep);flex-shrink:0;position:relative;display:${cfg.opts.rank ? 'block' : 'none'};}
+    .pilot-vdiv::after{content:'';position:absolute;top:50%;left:50%;transform:translate(-50%,-50%) rotate(45deg);width:4px;height:4px;background:${cfg.opts.vdiv ? 'var(--red)' : 'transparent'};}
+    .pilot-info{flex:1;display:flex;flex-direction:column;gap:1px;min-width:0;}
+    .pilot-tag{font-size:${cfg.sizeLabel}px;font-weight:600;letter-spacing:0.20em;text-transform:uppercase;color:var(--muted);font-family:${cfg.fontLabel};}
+    .pilot-name{font-family:${cfg.fontPilot};font-size:${cfg.sizePilot}px;letter-spacing:0.10em;text-transform:uppercase;color:var(--white);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.1;}
+    .general-row{background:linear-gradient(90deg,var(--bg) 0%,#160005 100%);border-left:${border};border-right:${border};border-bottom:${border};display:${cfg.opts.general ? 'flex' : 'none'};align-items:center;justify-content:space-between;padding:7px var(--pad);gap:10px;}
+    .general-tag{font-size:${cfg.sizeLabel}px;font-weight:600;letter-spacing:0.22em;text-transform:uppercase;color:var(--red);font-family:${cfg.fontLabel};}
+    .general-sub{font-size:${cfg.sizeLabel}px;font-weight:600;letter-spacing:0.12em;text-transform:uppercase;color:var(--muted);font-family:${cfg.fontLabel};}
+    .general-rank{font-family:${cfg.fontGeneral};font-size:${cfg.sizeGeneral}px;letter-spacing:0.05em;color:var(--white);line-height:1;text-shadow:0 0 18px rgba(217,4,41,0.5);}
+  `;
+
+  const teamsJSON = JSON.stringify(teamsData);
+
+  const html = `<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<title>Widget Binômes OBS</title>
+${standalone ? '' : ''}
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow+Condensed:wght@400;600;700&family=Rajdhani:wght@400;600;700&family=Exo+2:ital,wght@0,400;0,700;1,700&family=Oswald:wght@400;700&display=swap" rel="stylesheet">
+<style>${css}</style>
+</head>
+<body>
+<div id="card">
+  <div class="top-stripe"></div>
+  <div class="binome-header">
+    <span class="b-tag">Binôme</span>
+    <span class="b-name" id="binome-name"></span>
+  </div>
+  <div class="hdiv"></div>
+  <div class="pilot-row">
+    <div class="rank-badge"><span class="rank-label">Class.</span><span class="rank-num" id="p1-rank"></span></div>
+    <div class="pilot-vdiv"></div>
+    <div class="pilot-info"><span class="pilot-tag">Pilote 1</span><span class="pilot-name" id="p1-name"></span></div>
+  </div>
+  <div class="hdiv"></div>
+  <div class="pilot-row">
+    <div class="rank-badge"><span class="rank-label">Class.</span><span class="rank-num" id="p2-rank"></span></div>
+    <div class="pilot-vdiv"></div>
+    <div class="pilot-info"><span class="pilot-tag">Pilote 2</span><span class="pilot-name" id="p2-name"></span></div>
+  </div>
+  <div class="hdiv"></div>
+  <div class="general-row">
+    <div><span class="general-tag">Classement Général</span><br><span class="general-sub">au championnat</span></div>
+    <span class="general-rank" id="general-rank"></span>
+  </div>
+  <div class="bottom-stripe"></div>
+</div>
+<script>
+const TEAMS=${teamsJSON};
+const FADE=${cfg.fade};
+const DELAY=${cfg.delay*1000};
+const MODE='${cfg.mode}';
+const ORDER='${cfg.order}';
+let current=0,isAnim=false,timer=null;
+const card=document.getElementById('card');
+function render(t){
+  document.getElementById('binome-name').textContent=t.binome;
+  document.getElementById('p1-name').textContent=t.pilot1_name;
+  document.getElementById('p1-rank').textContent=t.pilot1_rank;
+  document.getElementById('p2-name').textContent=t.pilot2_name;
+  document.getElementById('p2-rank').textContent=t.pilot2_rank;
+  document.getElementById('general-rank').textContent=t.general_rank;
+}
+function fadeTo(o,dur,cb){
+  const s=performance.now(),from=parseFloat(card.style.opacity)||(o===0?1:0);
+  function step(n){const t=Math.min((n-s)/dur,1),e=t<0.5?2*t*t:-1+(4-2*t)*t;card.style.opacity=from+(o-from)*e;t<1?requestAnimationFrame(step):(card.style.opacity=o,cb&&cb());}
+  requestAnimationFrame(step);
+}
+function getNext(){
+  if(ORDER==='random'){let n;do{n=Math.floor(Math.random()*TEAMS.length);}while(TEAMS.length>1&&n===current);return n;}
+  return(current+1)%TEAMS.length;
+}
+function goTo(idx){
+  if(isAnim||!TEAMS.length)return;isAnim=true;const h=FADE/2;
+  fadeTo(0,h,()=>{current=(idx+TEAMS.length)%TEAMS.length;render(TEAMS[current]);fadeTo(1,h,()=>{isAnim=false;});});
+}
+function startAuto(){if(MODE==='manual')return;clearInterval(timer);timer=setInterval(()=>goTo(getNext()),DELAY);}
+window.addEventListener('load',()=>{card.style.opacity=1;if(TEAMS.length){render(TEAMS[0]);startAuto();}});
+<\/script>
+</body>
+</html>`;
+
+  return html;
+}
+
+function arrayBufferToBase64(buffer) {
+  const bytes = new Uint8Array(buffer);
+  let b = '';
+  for (let i = 0; i < bytes.byteLength; i++) b += String.fromCharCode(bytes[i]);
+  return btoa(b);
+}
+
+// ============================================================
+//  UPDATE LIVE PREVIEW
+// ============================================================
+function updateWidget() {
+  const cfg = getConfig();
+  const team = teams[currentTeam] || { binome:'—', pilot1_name:'Pilote 1', pilot1_rank:'P1', pilot2_name:'Pilote 2', pilot2_rank:'P2', general_rank:'P1 - 0pts' };
+  const preview = document.getElementById('widget-preview');
+  preview.style.width = cfg.widgetW + 'px';
+
+  const bg = cfg.colorBg;
+  const red = cfg.colorRed;
+  const redDark = cfg.colorRedDark;
+  const white = cfg.colorWhite;
+  const muted = cfg.colorMuted + '80';
+  const pad = cfg.widgetPad + 'px';
+  const border = cfg.opts.borders ? '1px solid rgba(255,255,255,0.06)' : 'none';
+  const vdot = cfg.opts.vdiv ? red : 'transparent';
+
+  preview.innerHTML = `
+    <div style="opacity:1">
+      ${cfg.opts.stripe ? `<div style="height:${cfg.stripeH}px;background:linear-gradient(90deg,${red} 0%,#FF2244 50%,${red} 100%)"></div>` : ''}
+
+      <div style="background:${bg};border-left:${border};border-right:${border};border-bottom:${border};padding:8px ${pad} 7px;display:flex;flex-direction:column;gap:1px">
+        <span style="font-size:${cfg.sizeLabel}px;font-weight:600;letter-spacing:0.22em;text-transform:uppercase;color:${red};font-family:${cfg.fontLabel}">Binôme</span>
+        <span style="font-family:${cfg.fontBinome};font-size:${cfg.sizeBinome}px;letter-spacing:0.10em;text-transform:uppercase;color:${white};line-height:1.1">${team.binome}</span>
+      </div>
+
+      <div style="height:1px;background:rgba(255,255,255,0.10);position:relative">
+        <span style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%) rotate(45deg);width:5px;height:5px;background:${vdot};display:block"></span>
+      </div>
+
+      <div style="background:${bg};border-left:${border};border-right:${border};border-bottom:${border};display:flex;align-items:center;padding:7px ${pad};gap:10px">
+        ${cfg.opts.rank ? `<div style="display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:32px">
+          <span style="font-size:${cfg.sizeLabel}px;font-weight:600;letter-spacing:0.18em;text-transform:uppercase;color:${red};line-height:1;font-family:${cfg.fontLabel}">Class.</span>
+          <span style="font-family:${cfg.fontRank};font-size:${cfg.sizeRank}px;letter-spacing:0.05em;color:${white};line-height:1">${team.pilot1_rank}</span>
+        </div>
+        <div style="width:1px;height:30px;background:rgba(255,255,255,0.10);position:relative;flex-shrink:0">
+          <span style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%) rotate(45deg);width:4px;height:4px;background:${vdot};display:block"></span>
+        </div>` : ''}
+        <div style="flex:1;display:flex;flex-direction:column;gap:1px;min-width:0">
+          <span style="font-size:${cfg.sizeLabel}px;font-weight:600;letter-spacing:0.20em;text-transform:uppercase;color:${muted};font-family:${cfg.fontLabel}">Pilote 1</span>
+          <span style="font-family:${cfg.fontPilot};font-size:${cfg.sizePilot}px;letter-spacing:0.10em;text-transform:uppercase;color:${white};white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.1">${team.pilot1_name}</span>
+        </div>
+      </div>
+
+      <div style="height:1px;background:rgba(255,255,255,0.10);position:relative">
+        <span style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%) rotate(45deg);width:5px;height:5px;background:${vdot};display:block"></span>
+      </div>
+
+      <div style="background:${bg};border-left:${border};border-right:${border};border-bottom:${border};display:flex;align-items:center;padding:7px ${pad};gap:10px">
+        ${cfg.opts.rank ? `<div style="display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:32px">
+          <span style="font-size:${cfg.sizeLabel}px;font-weight:600;letter-spacing:0.18em;text-transform:uppercase;color:${red};line-height:1;font-family:${cfg.fontLabel}">Class.</span>
+          <span style="font-family:${cfg.fontRank};font-size:${cfg.sizeRank}px;letter-spacing:0.05em;color:${white};line-height:1">${team.pilot2_rank}</span>
+        </div>
+        <div style="width:1px;height:30px;background:rgba(255,255,255,0.10);position:relative;flex-shrink:0">
+          <span style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%) rotate(45deg);width:4px;height:4px;background:${vdot};display:block"></span>
+        </div>` : ''}
+        <div style="flex:1;display:flex;flex-direction:column;gap:1px;min-width:0">
+          <span style="font-size:${cfg.sizeLabel}px;font-weight:600;letter-spacing:0.20em;text-transform:uppercase;color:${muted};font-family:${cfg.fontLabel}">Pilote 2</span>
+          <span style="font-family:${cfg.fontPilot};font-size:${cfg.sizePilot}px;letter-spacing:0.10em;text-transform:uppercase;color:${white};white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.1">${team.pilot2_name}</span>
+        </div>
+      </div>
+
+      <div style="height:1px;background:rgba(255,255,255,0.10);position:relative">
+        <span style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%) rotate(45deg);width:5px;height:5px;background:${vdot};display:block"></span>
+      </div>
+
+      ${cfg.opts.general ? `<div style="background:linear-gradient(90deg,${bg} 0%,#160005 100%);border-left:${border};border-right:${border};border-bottom:${border};display:flex;align-items:center;justify-content:space-between;padding:7px ${pad};gap:10px">
+        <div>
+          <span style="font-size:${cfg.sizeLabel}px;font-weight:600;letter-spacing:0.22em;text-transform:uppercase;color:${red};font-family:${cfg.fontLabel};display:block">Classement Général</span>
+          <span style="font-size:${cfg.sizeLabel}px;font-weight:600;letter-spacing:0.12em;text-transform:uppercase;color:${muted};font-family:${cfg.fontLabel}">au championnat</span>
+        </div>
+        <span style="font-family:${cfg.fontGeneral};font-size:${cfg.sizeGeneral}px;letter-spacing:0.05em;color:${white};line-height:1;text-shadow:0 0 18px rgba(217,4,41,0.5)">${team.general_rank}</span>
+      </div>` : ''}
+
+      ${cfg.opts['stripe-b'] ? `<div style="height:${cfg.stripeB}px;background:${redDark}"></div>` : ''}
+    </div>
+  `;
+}
+
+// ============================================================
+//  BINOMES DOM
+// ============================================================
+let binomeCount = 0;
+function addBinome(b='', p1='', r1='P1', p2='', r2='P2', gen='P1 - 0pts') {
+  binomeCount++;
+  const n = binomeCount;
+  const list = document.getElementById('binomes-list');
+  const card = document.createElement('div');
+  card.className = 'binome-card';
+  card.innerHTML = `
+    <div class="binome-card-header">
+      <span class="binome-idx">#${n}</span>
+      <input type="text" class="binome-name-input" value="${escHtml(b)}" placeholder="Nom du binôme…" oninput="rebuildTeams()">
+      <button class="binome-move" onclick="moveBinomeEncart(this,-1)" title="Monter">▲</button>
+      <button class="binome-move" onclick="moveBinomeEncart(this,1)" title="Descendre">▼</button>
+      <button class="btn btn-sm btn-red" onclick="removeBinomeEncart(this)" title="Supprimer" style="padding:0;width:26px;height:26px;display:flex;align-items:center;justify-content:center;">✕</button>
+    </div>
+    <div class="binome-grid">
+      <div class="field"><label>Pilote 1</label><input type="text" class="p1-name" value="${escHtml(p1)}" placeholder="Pilote 1" oninput="rebuildTeams()"></div>
+      <div class="field"><label>Rang 1</label><input type="text" class="p1-rank" value="${escHtml(r1)}" placeholder="P1" oninput="rebuildTeams()"></div>
+      <div class="field"><label>Pilote 2</label><input type="text" class="p2-name" value="${escHtml(p2)}" placeholder="Pilote 2" oninput="rebuildTeams()"></div>
+      <div class="field"><label>Rang 2</label><input type="text" class="p2-rank" value="${escHtml(r2)}" placeholder="P2" oninput="rebuildTeams()"></div>
+      <div class="field" style="grid-column:span 2"><label>Classement général</label><input type="text" class="gen-rank" value="${escHtml(gen)}" placeholder="P1 - 0pts" oninput="rebuildTeams()"></div>
+    </div>
+  `;
+  list.appendChild(card);
+  updateEncartPositions();
+  rebuildTeams();
+}
+
+function moveBinomeEncart(btn, dir) {
+  const card = btn.closest('.binome-card');
+  const list = card.parentElement;
+  const cards = Array.from(list.querySelectorAll('.binome-card'));
+  const idx = cards.indexOf(card);
+  const target = cards[idx + dir];
+  if (!target) return;
+  if (dir === -1) list.insertBefore(card, target);
+  else list.insertBefore(target, card);
+  updateEncartPositions();
+  rebuildTeams();
+}
+
+function removeBinomeEncart(btn) {
+  btn.closest('.binome-card').remove();
+  updateEncartPositions();
+  rebuildTeams();
+}
+
+function updateEncartPositions() {
+  document.querySelectorAll('#binomes-list .binome-card').forEach((c, i) => {
+    const idx = c.querySelector('.binome-idx');
+    if (idx) idx.textContent = '#' + (i + 1);
+  });
+}
+
+function rebuildTeams() {
+  teams = Array.from(document.querySelectorAll('#binomes-list .binome-card')).map(card => ({
+    binome:       card.querySelector('.binome-name-input').value,
+    pilot1_name:  card.querySelector('.p1-name').value,
+    pilot1_rank:  card.querySelector('.p1-rank').value,
+    pilot2_name:  card.querySelector('.p2-name').value,
+    pilot2_rank:  card.querySelector('.p2-rank').value,
+    general_rank: card.querySelector('.gen-rank').value,
+  })).filter(t => t.binome.trim() || t.pilot1_name.trim());
+  if (currentTeam >= teams.length) currentTeam = Math.max(0, teams.length - 1);
+  updateCounters();
+  updateWidget();
+}
+
+function clearAll() { document.getElementById('binomes-list').innerHTML = ''; binomeCount = 0; rebuildTeams(); }
+
+function importBulk() {
+  const raw = document.getElementById('bulk-input').value.trim();
+  if (!raw) return;
+  raw.split('\n').filter(l => l.trim()).forEach(line => {
+    const p = line.split(',');
+    addBinome((p[0]||'').trim(), (p[1]||'').trim(), (p[2]||'P1').trim(), (p[3]||'').trim(), (p[4]||'P2').trim(), (p[5]||'P1 - 0pts').trim());
+  });
+  document.getElementById('bulk-input').value = '';
+}
+
+function escHtml(s) { return String(s).replace(/"/g,'&quot;').replace(/</g,'&lt;'); }
+
+// ============================================================
+//  DIAPORAMA
+// ============================================================
+function prevTeam() { if (!teams.length) return; currentTeam = (currentTeam - 1 + teams.length) % teams.length; updateCounters(); updateWidget(); resetAutoTimer(); }
+function nextTeam() { if (!teams.length) return; currentTeam = diapoOrder === 'random' ? getRandomNext() : (currentTeam + 1) % teams.length; updateCounters(); updateWidget(); resetAutoTimer(); }
+function getRandomNext() { if (teams.length <= 1) return 0; let n; do { n = Math.floor(Math.random() * teams.length); } while (n === currentTeam); return n; }
+
+function togglePause() {
+  isPaused = !isPaused;
+  const labels = isPaused ? ['▶ Reprendre', '▶', '▶ Reprendre'] : ['⏸ Pause', '⏸', '⏸ Pause'];
+  ['btn-pause-header','btn-pause','btn-pause-preview'].forEach((id, i) => { const el = document.getElementById(id); if (el) el.textContent = labels[i]; });
+  if (isPaused) { clearInterval(autoTimer); clearInterval(progressTimer); }
+  else { resetAutoTimer(); }
+}
+
+function setMode(m) {
+  diapoMode = m;
+  ['auto','loop','manual'].forEach(k => document.getElementById('mode-'+k).classList.toggle('active', k === m));
+  resetAutoTimer();
+}
+
+function setOrder(o) {
+  diapoOrder = o;
+  ['seq','rand'].forEach(k => document.getElementById('order-'+k === 'order-seq' ? 'order-seq' : 'order-rand').classList.toggle('active', (k === 'seq' ? 'sequential' : 'random') === o));
+  document.getElementById('order-seq').classList.toggle('active', o === 'sequential');
+  document.getElementById('order-rand').classList.toggle('active', o === 'random');
+}
+
+function applyDiapoSettings() { resetAutoTimer(); }
+
+function resetAutoTimer() {
+  clearInterval(autoTimer);
+  clearInterval(progressTimer);
+  if (isPaused || diapoMode === 'manual' || !teams.length) {
+    document.getElementById('progress-bar').style.width = '0%';
+    document.getElementById('progress-label').textContent = diapoMode === 'manual' ? 'Mode manuel' : 'En pause';
+    return;
+  }
+  const delay = (gi('diapo-delay') || 6) * 1000;
+  progressStart = Date.now();
+  progressTimer = setInterval(() => {
+    const elapsed = Date.now() - progressStart;
+    const pct = Math.min((elapsed / delay) * 100, 100);
+    document.getElementById('progress-bar').style.width = pct + '%';
+    const rem = Math.max(0, Math.ceil((delay - elapsed) / 1000));
+    document.getElementById('progress-label').textContent = `Prochain dans ${rem}s`;
+  }, 100);
+  autoTimer = setInterval(() => {
+    if (diapoMode === 'loop' || diapoMode === 'auto') {
+      currentTeam = diapoOrder === 'random' ? getRandomNext() : (currentTeam + 1) % teams.length;
+      updateCounters();
+      updateWidget();
+      progressStart = Date.now();
+    }
+  }, delay);
+}
+
+function updateCounters() {
+  const total = teams.length;
+  const cur = currentTeam + 1;
+  document.getElementById('diapo-counter').textContent = `${cur} / ${total}`;
+  document.getElementById('preview-counter').textContent = `${cur}/${total}`;
+  document.getElementById('diapo-team-name').textContent = teams[currentTeam]?.binome || '—';
+}
+
+// ============================================================
+//  EXPORT WIDGET
+// ============================================================
+function exportWidget() {
+  const cfg = getConfig();
+  const html = buildWidgetHTML(cfg, teams, true, loadedFontFaces);
+  const blob = new Blob([html], { type: 'text/html' });
+  const a = document.createElement('a');
+  a.download = `TZR_widget_binomes_OBS.html`;
+  a.href = URL.createObjectURL(blob);
+  a.click();
+  URL.revokeObjectURL(a.href);
+}
+
+// ============================================================
+//  TABS
+// ============================================================
+function switchTab(tab) {
+  const tabs = ['binomes','diapo','style','polices'];
+  document.querySelectorAll('.tab').forEach((t,i) => t.classList.toggle('active', tabs[i] === tab));
+  tabs.forEach(t => { const el = document.getElementById('tab-'+t); if (el) el.classList.toggle('active', t === tab); });
+}
+
+// ============================================================
+//  BOOT
+// ============================================================
+populateFontSelects([]);
+
+const DEFAULT_TEAMS = [
+  { binome:'ZPR', pilot1_name:'ZPR_Ganjy', pilot1_rank:'P21', pilot2_name:'ZPR_Nico', pilot2_rank:'P27', general_rank:'P13 - 682pts' },
+  { binome:'MV Pure', pilot1_name:'TAM_Mulltomi', pilot1_rank:'P11', pilot2_name:'MV Paupiette', pilot2_rank:'P10', general_rank:'P5 - 875pts' },
+  { binome:'TZR TM & Co', pilot1_name:'TZR_Tornade', pilot1_rank:'P25', pilot2_name:'TZR_Fada', pilot2_rank:'P22', general_rank:'P12 - 683pts' },
+  { binome:'Team Survirage', pilot1_name:'ZPR_Once', pilot1_rank:'P16', pilot2_name:'Serucho_69', pilot2_rank:'P20', general_rank:'P10 - 765pts' },
+  { binome:'GTBE Spirit', pilot1_name:'GTBE_Zen', pilot1_rank:'P15', pilot2_name:'GTBE_Areticow', pilot2_rank:'P34', general_rank:'P14 - 647pts' },
+  { binome:'Itibou Racing', pilot1_name:'DTS_Itilade', pilot1_rank:'P2', pilot2_name:'T3GT_Pibou', pilot2_rank:'P5', general_rank:'P2 - 1049pts' },
+  { binome:'TYR 2', pilot1_name:'Spectre_MC', pilot1_rank:'P28', pilot2_name:'TYR_Diabolo', pilot2_rank:'P29', general_rank:'P15 - 496pts' },
+];
+
+DEFAULT_TEAMS.forEach(t => addBinome(t.binome, t.pilot1_name, t.pilot1_rank, t.pilot2_name, t.pilot2_rank, t.general_rank));
+resetAutoTimer();
+
+
+// ── Export / Import JSON ──────────────────────────────────────────
+function _jsonToast(msg, err) {
+  const t = document.getElementById('json-toast'); if (!t) return;
+  t.textContent = msg; t.className = 'show' + (err ? ' err' : '');
+  clearTimeout(t._jt); t._jt = setTimeout(() => t.className = '', 2600);
+}
+function exportJSON_tz() {
+  try {
+    const fields = {};
+    document.querySelectorAll('input[id],select[id],textarea[id]').forEach(el => {
+      if(el.type!=='file') fields[el.id] = el.value;
+    });
+    const payload = { fields, ts: Date.now() };
+    const ts = new Date().toISOString().slice(0,16).replace('T','_').replace(':','h');
+    const b = new Blob([JSON.stringify(payload, null, 2)], {type:'application/json'});
+    const a = document.createElement('a'); a.href = URL.createObjectURL(b);
+    a.download = 'encart_binomes_' + ts + '.json'; a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 3000);
+    _jsonToast('Export JSON ✓');
+  } catch(e) { _jsonToast('Erreur : ' + e.message, true); }
+}
+function importJSON_tz() { document.getElementById('json-imp-f').click(); }
+function loadJSON_tz(e) {
+  const f = e.target.files[0]; if (!f) return;
+  const r = new FileReader();
+  r.onload = ev => {
+    try {
+      const payload = JSON.parse(ev.target.result);
+      if(!payload.fields) throw new Error('Format invalide');
+    Object.entries(payload.fields).forEach(([id,val]) => {
+      const el = document.getElementById(id); if(!el||el.type==='file') return;
+      el.value = val;
+      el.dispatchEvent(new Event('input',{bubbles:true}));
+      el.dispatchEvent(new Event('change',{bubbles:true}));
+    });
+    if(typeof renderAll==='function') renderAll();
+    else if(typeof updatePreview==='function') updatePreview();
+      _jsonToast('Import JSON ✓');
+    } catch(err) { _jsonToast('Fichier invalide : ' + err.message, true); }
+  };
+  r.readAsText(f); e.target.value = '';
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  const slot = document.getElementById('sb-actions');
+  if(slot) slot.innerHTML = `
+    <button class="btn bsm" onclick="exportJSON_tz()" title="Exporter JSON">📤</button>
+    <button class="btn bsm" onclick="importJSON_tz()" title="Importer JSON">📥</button>
+    <input type="file" id="json-imp-f" accept=".json" style="display:none" onchange="loadJSON_tz(event)">
+  `;
+});
+
+
+function moveBinomeEncart(btn, dir) {
+  const card = btn.closest('.binome-card');
+  const list = card.parentElement;
+  const cards = Array.from(list.querySelectorAll('.binome-card'));
+  const idx = cards.indexOf(card);
+  const target = cards[idx + dir];
+  if (!target) return;
+  if (dir === -1) list.insertBefore(card, target);
+  else list.insertBefore(target, card);
+  updateEncartPositions(); rebuildTeams();
+}
+function removeBinomeEncart(btn) {
+  btn.closest('.binome-card').remove();
+  updateEncartPositions(); rebuildTeams();
+}
+function updateEncartPositions() {
+  document.querySelectorAll('#binomes-list .binome-card').forEach((c, i) => {
+    const idx = c.querySelector('.binome-idx');
+    if (idx) idx.textContent = '#' + (i + 1);
+  });
+}
+
+// ── Export / Import JSON ──
+function _jsonToast(msg, err) {
+  let t = document.getElementById('json-toast');
+  if (!t) { t=document.createElement('div'); t.id='json-toast';
+    t.style.cssText='position:fixed;bottom:14px;right:14px;padding:7px 14px;border-radius:6px;font-family:Rajdhani,sans-serif;font-weight:700;font-size:12px;letter-spacing:1px;text-transform:uppercase;opacity:0;transform:translateY(6px);transition:all .3s;pointer-events:none;z-index:9999;background:#f5c842;color:#0d0d1a;';
+    document.body.appendChild(t); }
+  if (err) t.style.background='#cc2222', t.style.color='#fff';
+  else t.style.background='#f5c842', t.style.color='#0d0d1a';
+  t.textContent=msg; t.style.opacity='1'; t.style.transform='translateY(0)';
+  clearTimeout(t._jt); t._jt=setTimeout(()=>{t.style.opacity='0';t.style.transform='translateY(6px)';},2600);
+}
+function exportJSON_tz() {
+  try {
+    const fields={};
+    document.querySelectorAll('input[id],select[id],textarea[id]').forEach(el=>{if(el.type!=='file')fields[el.id]=el.value;});
+    const payload={fields,ts:Date.now()};
+    const ts=new Date().toISOString().slice(0,16).replace('T','_').replace(':','h');
+    const b=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'});
+    const a=document.createElement('a'); a.href=URL.createObjectURL(b);
+    a.download='encart_binomes_'+ts+'.json'; a.click();
+    setTimeout(()=>URL.revokeObjectURL(a.href),3000);
+    _jsonToast('Export JSON ✓');
+  } catch(e){_jsonToast('Erreur: '+e.message,true);}
+}
+function importJSON_tz(){document.getElementById('json-imp-f').click();}
+function loadJSON_tz(e){
+  const f=e.target.files[0]; if(!f)return;
+  const r=new FileReader();
+  r.onload=ev=>{
+    try{
+      const payload=JSON.parse(ev.target.result);
+      if(payload.fields)Object.entries(payload.fields).forEach(([id,val])=>{
+        const el=document.getElementById(id);if(!el||el.type==='file')return;
+        el.value=val; el.dispatchEvent(new Event('input',{bubbles:true})); el.dispatchEvent(new Event('change',{bubbles:true}));
+      });
+      if(typeof rebuildTeams==='function')rebuildTeams();
+      _jsonToast('Import JSON ✓');
+    }catch(err){_jsonToast('Fichier invalide',true);}
+  };
+  r.readAsText(f); e.target.value='';
+}
+
+// ── Sidebar resize ──
+(function(){
+  const MIN_W=220,MAX_W=620;
+  const resizer=document.getElementById('sb-resizer');
+  const sb=document.getElementById('sb');
+  if(!resizer||!sb)return;
+  let dragging=false,startX=0,startW=0;
+  resizer.addEventListener('mousedown',e=>{
+    dragging=true;startX=e.clientX;startW=sb.offsetWidth;
+    resizer.classList.add('dragging');
+    document.body.style.cursor='col-resize';
+    document.body.style.userSelect='none';
+    e.preventDefault();
+  });
+  document.addEventListener('mousemove',e=>{
+    if(!dragging)return;
+    const w=Math.min(MAX_W,Math.max(MIN_W,startW+e.clientX-startX));
+    sb.style.width=w+'px'; sb.style.minWidth=w+'px';
+  });
+  document.addEventListener('mouseup',()=>{
+    if(!dragging)return;
+    dragging=false; resizer.classList.remove('dragging');
+    document.body.style.cursor=''; document.body.style.userSelect='';
+  });
+})();
+
+// ── Boutons JSON dans header ──
+document.addEventListener('DOMContentLoaded',()=>{
+  const slot=document.getElementById('sb-actions');
+  if(slot)slot.innerHTML=`
+    <button class="btn btn-sm" onclick="exportJSON_tz()" title="Exporter JSON">📤</button>
+    <button class="btn btn-sm" onclick="importJSON_tz()" title="Importer JSON">📥</button>
+    <input type="file" id="json-imp-f" accept=".json" style="display:none" onchange="loadJSON_tz(event)">
+  `;
+});
+
+</script>
+</body>
+</html>
